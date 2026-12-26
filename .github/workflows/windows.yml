@@ -1,0 +1,90 @@
+# Wersja na Windows: budowanie, próbne uruchomienie (programowy OpenGL), skan Defenderem, paczka zip.
+# Uruchamia się dla gałęzi „windows”, ręcznie albo dla znacznika v* (wtedy powstaje wydanie z plikiem zip).
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows]
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            engine
+            assets
+            tools
+            windows
+      - name: Tekstury CC0 (Poly Haven)
+        run: python tools/fetch_assets.py
+        env:
+          PYTHONUTF8: 1
+      - name: Budowanie
+        run: |
+          cmake -S . -B build-win -G "Visual Studio 17 2022" -A x64 -T ClangCL
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build-win --config Release -- /m /v:minimal /p:UseMultiToolTask=true /p:EnforceProcessCountAcrossBuilds=true
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Paczka
+        run: |
+          New-Item -ItemType Directory dist/Operator | Out-Null
+          Copy-Item build-win/Release/Operator.exe, windows/CZYTAJ.txt dist/Operator/
+          Copy-Item assets dist/Operator/assets -Recurse
+          $v = (Get-Item dist/Operator/Operator.exe).VersionInfo
+          "$($v.ProductName) $($v.FileVersion), $($v.CompanyName)"
+          Get-ChildItem dist/Operator | Format-Table Name, Length
+      - name: Próbne uruchomienie
+        run: |
+          C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed mingw-w64-x86_64-mesa | Select-Object -Last 3
+          New-Item -ItemType Directory probny | Out-Null
+          Copy-Item dist/Operator/Operator.exe probny/
+          Copy-Item C:\msys64\mingw64\bin\opengl32.dll, C:\msys64\mingw64\bin\libgallium_wgl.dll probny/
+          New-Item -ItemType Junction -Path probny/assets -Target (Resolve-Path dist/Operator/assets) | Out-Null
+          $env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
+          $env:GALLIUM_DRIVER = 'llvmpipe'; $env:MESA_GL_VERSION_OVERRIDE = '4.6'; $env:MESA_GLSL_VERSION_OVERRIDE = '460'
+          $env:APPDATA = "$PWD\probny\Zażółć gęślą"; New-Item -ItemType Directory $env:APPDATA | Out-Null
+          $p = Start-Process probny\Operator.exe -ArgumentList '--shot','probny/gra.png','--state','walk','--frames','20','--size','640x400' -PassThru -RedirectStandardOutput probny/log.txt -RedirectStandardError probny/blad.txt
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); "Przekroczony czas" }
+          $p.WaitForExit()
+          Get-Content probny/log.txt, probny/blad.txt -Encoding utf8 | Select-Object -Last 60
+          "Kod wyjścia: $($p.ExitCode)"
+          if (-not (Test-Path probny/gra.png)) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proba
+          path: |
+            probny/*.png
+            probny/*.txt
+          retention-days: 5
+      - name: Skan Windows Defender
+        run: |
+          $mp = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform" -Recurse -Filter MpCmdRun.exe -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          & $mp -SignatureUpdate | Select-Object -Last 2
+          Get-MpComputerStatus -ErrorAction SilentlyContinue | Format-List AMServiceEnabled, AntivirusEnabled, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
+          & $mp -Scan -ScanType 3 -File (Resolve-Path dist/Operator).Path -DisableRemediation
+          "Kod skanera: $LASTEXITCODE"
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Zip i suma kontrolna
+        run: |
+          Push-Location dist; 7z a -tzip -mx=5 Operator-Windows.zip Operator | Select-Object -Last 3; Pop-Location
+          $h = (Get-FileHash dist/Operator-Windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$h  Operator-Windows.zip" | Set-Content dist/SHA256.txt
+          "SHA-256: $h, $([math]::Round((Get-Item dist/Operator-Windows.zip).Length / 1MB)) MB"
+      - name: Wydanie
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $h = (Get-Content dist/SHA256.txt).Split(' ')[0]
+          "Wersja na Windows 10/11 (64 bity, OpenGL 4.6). Rozpakuj zip i uruchom ``Operator.exe``.`n`nPrzed publikacją pliki przeszły skan Windows Defendera bez wykryć. Program nie ma podpisu cyfrowego, więc Windows może pokazać „Nieznany wydawca”.`n`nSHA-256: ``$h``" | Set-Content dist/opis.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME dist/Operator-Windows.zip dist/SHA256.txt --title "Operator $env:GITHUB_REF_NAME" --notes-file dist/opis.md

@@ -1,0 +1,9 @@
+OPERATOR – gra o budowaniu sieci komórkowej
+
+Uruchomienie: rozpakuj cały folder i włącz Operator.exe (nie uruchamiaj gry z wnętrza pliku zip).
+Wymagania: Windows 10 (1903) lub 11, 64 bity, karta graficzna z OpenGL 4.6 i aktualnym sterownikiem.
+Zapisy, ustawienia i dziennik (log.txt): %APPDATA%\Operator
+
+Program nie ma płatnego podpisu cyfrowego, dlatego Windows może przy pierwszym uruchomieniu pokazać
+„Nieznany wydawca”. Zgodność pobranego pliku zip sprawdzisz sumą SHA-256 podaną przy wydaniu.
+Gra nie instaluje niczego w systemie, nie prosi o prawa administratora i nie łączy się z internetem.

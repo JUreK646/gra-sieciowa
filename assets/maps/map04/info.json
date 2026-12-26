@@ -1,0 +1,9 @@
+{
+ "title": "Aglomeracja Wielogród",
+ "desc": "Wielkie miasto, dwa mniejsze i osiem wsi. Dużo klientów i szybko rosnące przedmieścia.",
+ "no": 4,
+ "size": 6144.0,
+ "towns": 11,
+ "population": 101500,
+ "future": 203
+}

@@ -1,0 +1,13 @@
+*.blend1
+.DS_Store
+build/
+assets/textures/*
+!assets/textures/dab/
+!assets/textures/fornir/
+!assets/textures/gres/
+!assets/textures/wykladzina/
+assets/hdri/
+tools/pydeps/
+tools/.venv/
+__pycache__/
+/dist/

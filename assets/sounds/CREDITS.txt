@@ -1,0 +1,12 @@
+Dźwięki z nagrań (licencja CC0 – domena publiczna), pobrane z OpenGameArt.org, przycięte i zmiksowane do mono:
+- amb_day.wav, amb_wind.wav – "Park Ambiences" (opengameart.org/content/park-ambiences)
+- rain.wav – "Amb Rain Loop 1" (opengameart.org/content/amb-rain-loop-1)
+- amb_night.wav – "Crickets Ambient Noise (loopable)" (opengameart.org/content/crickets-ambient-noise-loopable)
+- engine_idle.wav – "Engine Sounds 2" (opengameart.org/content/engine-sounds2)
+- engine_start.wav – "Car Engine Start 01" (opengameart.org/content/car-engine-start-01)
+- van_door_open.wav, van_door_close.wav – "Car door SFX" (opengameart.org/content/cardoorsfx)
+- step_gravel_*, step_concrete_*, step_grass_* – "Fantozzi's Footsteps (Grass/Sand & Stone)" (opengameart.org/content/fantozzis-footsteps-grasssand-stone)
+- step_metal_* – "Metal footsteps on concrete" (opengameart.org/content/metal-footsteps-on-concrete)
+- step_snow_* – "42 snow and gravel footsteps" (Corsica_S) (opengameart.org/content/42-snow-and-gravel-footsteps)
+- ladder_*, garage_*, cab_door, rack_door, box_*, unplug – "100 CC0 metal and wood SFX" (opengameart.org/content/100-cc0-metal-and-wood-sfx)
+Pozostałe dźwięki (klakson, wtyki, wciągarka, kopanie, interfejs, drzwi przesuwne) są generowane przez tools/make_sounds.py.

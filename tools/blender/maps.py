@@ -1,0 +1,108 @@
+# Konfiguracje map. Wybór: build_all.py -- map=map02  (bez argumentu: map01).
+# Układ Blendera: X = wschód, Y = północ, środek mapy w (0, 0). Nazwy miejscowości, rzek i jezior są zmyślone.
+#   size         bok mapy [m] (wielokrotność 2048)
+#   towns        (nazwa, rodzaj, x, y, promień, mieszkańcy); pierwsze miasto = siedziba gracza
+#   rivers       (nazwa, punkty, szerokość na początku, na końcu, tryb): do_jeziora / z_jeziora / przelot
+#   links        przyszłe drogi między miejscowościami: (skąd, dokąd, pół-szerokość, rok, nazwa)
+#   ring         przyszłe odcinki obwodnic: (miejscowość, promień / promień miasta, droga A, droga B, rok, nazwa)
+#   streets      ile przyszłych ulic: (na miasto, na wieś)
+#   avoid        miejsca, od których przyszłe drogi trzymają się z daleka (działki i wieże ze starszych zapisów)
+
+MAPS = {
+    'map01': dict(
+        title='Dolina Wilgi', no=1, desc='Miasto, siedem wsi, rzeka i jezioro. Dobra na pierwszą sieć.',
+        size=4096.0, seed=1337, relief='dolina', amp=1.0, trees=1.0, base=('Radomierz', 'Wyjazd_Poludnie'),
+        lakes=[dict(c=(-1300.0, 300.0), ra=380.0, rb=250.0, ang=0.2, level=11.0)],
+        towns=[('Radomierz', 'miasto', -200, -150, 430, 18000), ('Lipnica', 'wies', 1150, 550, 210, 900), ('Górki', 'wies', 550, 1500, 190, 600),
+               ('Dębowa Wola', 'wies', 350, -1250, 230, 1200), ('Kamionka', 'wies', -1250, -320, 200, 750), ('Sosnówka', 'wies', -1350, 1350, 190, 500),
+               ('Brzezie', 'wies', 1500, -750, 200, 650), ('Zalesie', 'wies', -750, -1450, 180, 450)],
+        rivers=[('Rzeka_Wilga', [(2040, 1760), (1700, 1500), (1300, 1180), (880, 1000), (470, 660), (160, 260), (-200, 140), (-560, 190), (-880, 300), (-1050, 300)],
+                 5.0, 11.0, 'do_jeziora'),
+                ('Rzeka_Odplyw', [(-1600, 260), (-1720, 200), (-1860, 40), (-1980, -160), (-2040, -250)], 8.0, 9.0, 'z_jeziora')],
+        edges=[('Radomierz', 'Kamionka', 4.0), ('Radomierz', 'Dębowa Wola', 4.0), ('Radomierz', 'Brzezie', 4.0), ('Radomierz', 'Lipnica', 4.0),
+               ('Lipnica', 'Górki', 3.5), ('Radomierz', 'Sosnówka', 3.5), ('Kamionka', 'Zalesie', 3.5), ('Dębowa Wola', 'Zalesie', 3.5),
+               ('Dębowa Wola', 'Brzezie', 3.5), ('Lipnica', 'Brzezie', 3.5)],
+        exits=[('Radomierz', (-80.0, -2040.0), 5.0, 'Wyjazd_Poludnie'), ('Brzezie', (2040.0, -900.0), 5.0, 'Wyjazd_Wschod'),
+               ('Sosnówka', (-2040.0, 1500.0), 4.0, 'Wyjazd_Zachod'), ('Górki', (700.0, 2040.0), 4.0, 'Wyjazd_Polnoc')],
+        links=[('Sosnówka', 'Górki', 3.5, 2009.4, 'Droga leśna Sosnówka – Górki')],
+        ring=[('Radomierz', 1.75, 'Droga_Radomierz_Dębowa_Wola', 'Droga_Radomierz_Brzezie', 2004.6, 'Obwodnica Radomierza, etap I'),
+              ('Radomierz', 1.75, 'Droga_Radomierz_Brzezie', 'Droga_Radomierz_Lipnica', 2008.7, 'Obwodnica Radomierza, etap II'),
+              ('Radomierz', 1.75, 'Droga_Radomierz_Kamionka', 'Wyjazd_Poludnie', 2013.5, 'Obwodnica Radomierza, etap III')],
+        streets=(52, 6),
+        # działki 1–10 (x, −z) i wieże konkurencji
+        avoid=[(304, 121), (361, 266), (1471, 644), (875, 1532), (190, -1087), (-939, -297), (-1527, 1594), (1606, -465), (-486, -1334),
+               (-519, -425), (-427, -505), (-660, 44), (-400, -430), (493, -1366), (382, -1515), (531, -1215), (1238, 407), (1376, 775), (877, 483),
+               (-1400, -377), (-1406, -285), (1360, -612), (1664, -857), (1308, -711), (716, 1355), (673, 1590), (-1344, 1164), (-1604, 1360),
+               (-637, -1360), (-590, -1525)]),
+
+    'map02': dict(
+        title='Pojezierze Sarnie', no=2, desc='Cztery duże jeziora, dwa miasta i dziesięć wsi. Daleko do sąsiada, woda niesie sygnał.',
+        size=6144.0, seed=2202, relief='pojezierze', amp=0.75, trees=0.5, base=('Sarnowiec', 'Wyjazd_Poludnie'),
+        lakes=[dict(c=(-900.0, 950.0), ra=620.0, rb=350.0, ang=0.3, level=11.0), dict(c=(1550.0, -450.0), ra=460.0, rb=290.0, ang=-0.5, level=11.0),
+               dict(c=(350.0, -1950.0), ra=400.0, rb=250.0, ang=0.1, level=11.0), dict(c=(-2050.0, -1050.0), ra=360.0, rb=300.0, ang=0.9, level=11.0)],
+        towns=[('Sarnowiec', 'miasto', 100, -350, 520, 26000), ('Olszanica Jezierna', 'miasto', -2150, 2150, 340, 9000), ('Rybakówka', 'wies', -1850, 150, 200, 700),
+               ('Trzcianka', 'wies', 350, 1850, 210, 850), ('Wierzbno', 'wies', 1550, 1650, 220, 1100), ('Borki', 'wies', 2400, 500, 200, 650),
+               ('Stary Młyn', 'wies', 2150, -1700, 210, 900), ('Łąkowo', 'wies', 1150, -1300, 180, 500), ('Żurawiec', 'wies', -900, -1250, 210, 950),
+               ('Czaplin', 'wies', -1300, -2350, 190, 600), ('Perkozy', 'wies', 1350, -2500, 190, 550), ('Kormoran', 'wies', -2750, 700, 180, 400)],
+        rivers=[('Rzeka_Sarna', [(3064, 2350), (2500, 2150), (2150, 1500), (1700, 1050), (1050, 1150), (400, 1050), (-150, 1100), (-420, 1100)], 5.0, 11.0, 'do_jeziora'),
+                ('Rzeka_Odplyw', [(-1450, 780), (-1750, 650), (-2150, 620), (-2500, 380), (-3064, 250)], 8.0, 10.0, 'z_jeziora')],
+        edges=[('Sarnowiec', 'Rybakówka', 4.0), ('Sarnowiec', 'Żurawiec', 4.0), ('Sarnowiec', 'Trzcianka', 4.0), ('Sarnowiec', 'Borki', 4.0), ('Sarnowiec', 'Łąkowo', 4.0),
+               ('Trzcianka', 'Wierzbno', 3.5), ('Wierzbno', 'Borki', 3.5), ('Łąkowo', 'Stary Młyn', 3.5), ('Łąkowo', 'Perkozy', 3.5), ('Żurawiec', 'Czaplin', 3.5),
+               ('Rybakówka', 'Kormoran', 3.5), ('Kormoran', 'Olszanica Jezierna', 3.5), ('Trzcianka', 'Olszanica Jezierna', 4.0), ('Borki', 'Stary Młyn', 3.5)],
+        exits=[('Sarnowiec', (-350.0, -3064.0), 5.0, 'Wyjazd_Poludnie'), ('Borki', (3064.0, 300.0), 5.0, 'Wyjazd_Wschod'),
+               ('Olszanica Jezierna', (-3064.0, 2500.0), 4.5, 'Wyjazd_Zachod'), ('Trzcianka', (600.0, 3064.0), 4.0, 'Wyjazd_Polnoc')],
+        links=[('Stary Młyn', 'Perkozy', 3.5, 2004.3, 'Droga Stary Młyn – Perkozy'), ('Czaplin', 'Perkozy', 4.0, 2011.4, 'Trasa południowa'),
+               ('Rybakówka', 'Żurawiec', 3.5, 2006.6, 'Droga Rybakówka – Żurawiec')],
+        ring=[('Sarnowiec', 1.6, 'Wyjazd_Poludnie', 'Droga_Sarnowiec_Łąkowo', 2003.8, 'Obwodnica Sarnowca, etap I'),
+              ('Sarnowiec', 1.6, 'Droga_Sarnowiec_Łąkowo', 'Droga_Sarnowiec_Borki', 2007.5, 'Obwodnica Sarnowca, etap II'),
+              ('Sarnowiec', 1.6, 'Droga_Sarnowiec_Borki', 'Droga_Sarnowiec_Trzcianka', 2012.6, 'Obwodnica Sarnowca, etap III'),
+              ('Olszanica Jezierna', 1.6, 'Droga_Trzcianka_Olszanica_Jezierna', 'Wyjazd_Zachod', 2010.3, 'Obwodnica Olszanicy')],
+        streets=(58, 7), avoid=[]),
+
+    'map03': dict(
+        title='Kamienne Pogórze', no=3, desc='Długa dolina między dwoma pasmami gór. Szczyty dają zasięg, zbocza go zabierają.',
+        size=6144.0, seed=3310, relief='gory', amp=1.75, trees=0.27, base=('Wapiennik', 'Wyjazd_Poludnie'),
+        lakes=[dict(c=(-1950.0, -350.0), ra=360.0, rb=210.0, ang=0.35, level=11.0)],
+        towns=[('Wapiennik', 'miasto', -300, -150, 480, 22000), ('Turnica', 'miasto', 2050, 150, 330, 8000), ('Halna', 'wies', -2050, 600, 200, 700),
+               ('Potoki', 'wies', -2600, -850, 190, 600), ('Smrekowo', 'wies', -1200, 1500, 190, 550), ('Jodłówka', 'wies', 450, 1600, 200, 750),
+               ('Przełęcz', 'wies', 1650, 1950, 180, 350), ('Buczyna', 'wies', -1150, -1700, 200, 800), ('Zawoziec', 'wies', 500, -1650, 200, 700),
+               ('Granica', 'wies', 2200, -1500, 180, 400), ('Kamionna', 'wies', 1050, -500, 200, 950)],
+        rivers=[('Rzeka_Kamienna', [(3064, 700), (2600, 760), (2000, 640), (1300, 420), (700, 480), (150, 560), (-400, 460), (-950, 200), (-1400, -100), (-1750, -270)],
+                 5.0, 11.0, 'do_jeziora'),
+                ('Rzeka_Odplyw', [(-2230, -430), (-2450, -400), (-2750, -350), (-3064, -480)], 8.0, 10.0, 'z_jeziora')],
+        edges=[('Wapiennik', 'Kamionna', 4.0), ('Kamionna', 'Turnica', 4.0), ('Wapiennik', 'Halna', 4.0), ('Halna', 'Potoki', 3.5), ('Wapiennik', 'Smrekowo', 3.5),
+               ('Wapiennik', 'Jodłówka', 3.5), ('Jodłówka', 'Przełęcz', 3.5), ('Wapiennik', 'Buczyna', 4.0), ('Kamionna', 'Zawoziec', 3.5), ('Turnica', 'Granica', 3.5),
+               ('Buczyna', 'Zawoziec', 3.5)],
+        exits=[('Wapiennik', (-250.0, -3064.0), 5.0, 'Wyjazd_Poludnie'), ('Turnica', (3064.0, 0.0), 5.0, 'Wyjazd_Wschod'),
+               ('Potoki', (-3064.0, -950.0), 4.5, 'Wyjazd_Zachod'), ('Przełęcz', (1800.0, 3064.0), 4.0, 'Wyjazd_Polnoc')],
+        links=[('Turnica', 'Przełęcz', 3.5, 2005.7, 'Droga górska Turnica – Przełęcz'), ('Zawoziec', 'Granica', 3.5, 2009.6, 'Droga Zawoziec – Granica'),
+               ('Smrekowo', 'Jodłówka', 3.5, 2012.5, 'Droga widokowa Smrekowo – Jodłówka')],
+        ring=[('Wapiennik', 1.65, 'Wyjazd_Poludnie', 'Droga_Wapiennik_Kamionna', 2004.4, 'Obwodnica Wapiennika, etap I'),
+              ('Wapiennik', 1.65, 'Droga_Wapiennik_Buczyna', 'Wyjazd_Poludnie', 2008.5, 'Obwodnica Wapiennika, etap II')],
+        streets=(56, 7), avoid=[]),
+
+    'map04': dict(
+        title='Aglomeracja Wielogród', no=4, desc='Wielkie miasto, dwa mniejsze i osiem wsi. Dużo klientów i szybko rosnące przedmieścia.',
+        size=6144.0, seed=4407, relief='rownina', amp=0.6, trees=0.45, base=('Wielogród', 'Wyjazd_Poludnie'),
+        lakes=[dict(c=(-1600.0, -800.0), ra=320.0, rb=210.0, ang=0.4, level=11.0)],
+        towns=[('Wielogród', 'miasto', 50, 0, 800, 72000), ('Fabryczna', 'miasto', 2150, -650, 360, 12000), ('Zdrojewo', 'miasto', -2150, 1000, 330, 9000),
+               ('Podgaje', 'wies', -1850, -1900, 210, 1300), ('Sadowa', 'wies', 350, -2100, 220, 1500), ('Ogrodniki', 'wies', 1900, 1750, 220, 1400),
+               ('Piaskowo', 'wies', -250, 2250, 210, 1200), ('Topolin', 'wies', -2650, -450, 190, 700), ('Kolonia Cicha', 'wies', 1750, -2250, 200, 900),
+               ('Zagórzany', 'wies', -1750, 2450, 200, 800), ('Wólka Mała', 'wies', 2650, 650, 190, 700)],
+        rivers=[('Rzeka_Wielga', [(3064, 1300), (2500, 1250), (1900, 1000), (1250, 760), (700, 420), (150, 300), (-400, 330), (-900, 80), (-1250, -400), (-1420, -720)],
+                 7.0, 14.0, 'do_jeziora'),
+                ('Rzeka_Odplyw', [(-1840, -930), (-2150, -1080), (-2600, -1050), (-3064, -1250)], 9.0, 11.0, 'z_jeziora')],
+        edges=[('Wielogród', 'Fabryczna', 5.0), ('Wielogród', 'Zdrojewo', 5.0), ('Wielogród', 'Podgaje', 4.0), ('Wielogród', 'Sadowa', 4.0), ('Wielogród', 'Ogrodniki', 4.0),
+               ('Wielogród', 'Piaskowo', 4.0), ('Zdrojewo', 'Topolin', 3.5), ('Sadowa', 'Kolonia Cicha', 3.5), ('Fabryczna', 'Kolonia Cicha', 3.5), ('Piaskowo', 'Zagórzany', 3.5),
+               ('Fabryczna', 'Wólka Mała', 3.5), ('Zagórzany', 'Zdrojewo', 3.5), ('Wólka Mała', 'Ogrodniki', 3.5)],
+        exits=[('Wielogród', (-700.0, -3064.0), 5.0, 'Wyjazd_Poludnie'), ('Fabryczna', (3064.0, -900.0), 5.0, 'Wyjazd_Wschod'),
+               ('Topolin', (-3064.0, -300.0), 4.5, 'Wyjazd_Zachod'), ('Piaskowo', (-100.0, 3064.0), 5.0, 'Wyjazd_Polnoc')],
+        links=[('Podgaje', 'Sadowa', 4.0, 2003.7, 'Trasa Podgaje – Sadowa'), ('Topolin', 'Podgaje', 3.5, 2006.4, 'Droga Topolin – Podgaje'),
+               ('Piaskowo', 'Ogrodniki', 4.0, 2009.3, 'Trasa północna')],
+        ring=[('Wielogród', 1.42, 'Wyjazd_Poludnie', 'Droga_Wielogród_Sadowa', 2002.6, 'Obwodnica Wielogrodu, etap I'),
+              ('Wielogród', 1.42, 'Droga_Wielogród_Sadowa', 'Droga_Wielogród_Fabryczna', 2005.5, 'Obwodnica Wielogrodu, etap II'),
+              ('Wielogród', 1.42, 'Droga_Wielogród_Ogrodniki', 'Droga_Wielogród_Piaskowo', 2010.6, 'Obwodnica Wielogrodu, etap III'),
+              ('Wielogród', 1.42, 'Droga_Wielogród_Piaskowo', 'Droga_Wielogród_Zdrojewo', 2014.5, 'Obwodnica Wielogrodu, etap IV'),
+              ('Fabryczna', 1.6, 'Droga_Fabryczna_Kolonia_Cicha', 'Wyjazd_Wschod', 2008.4, 'Obwodnica Fabrycznej')],
+        streets=(80, 7), avoid=[]),
+}
