@@ -43,12 +43,13 @@ jobs:
           Get-ChildItem dist/Operator | Format-Table Name, Length
       - name: Próbne uruchomienie
         run: |
-          C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed mingw-w64-x86_64-mesa | Select-Object -Last 3
+          C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-mesa | Select-Object -Last 3
+          if ($LASTEXITCODE) { exit 1 }
           New-Item -ItemType Directory probny | Out-Null
           Copy-Item dist/Operator/Operator.exe probny/
-          Copy-Item C:\msys64\mingw64\bin\opengl32.dll, C:\msys64\mingw64\bin\libgallium_wgl.dll probny/
+          Copy-Item C:\msys64\ucrt64\bin\opengl32.dll, C:\msys64\ucrt64\bin\libgallium_wgl.dll probny/
           New-Item -ItemType Junction -Path probny/assets -Target (Resolve-Path dist/Operator/assets) | Out-Null
-          $env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
+          $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
           $env:GALLIUM_DRIVER = 'llvmpipe'; $env:MESA_GL_VERSION_OVERRIDE = '4.6'; $env:MESA_GLSL_VERSION_OVERRIDE = '460'
           $env:APPDATA = "$PWD\probny\Zażółć gęślą"; New-Item -ItemType Directory $env:APPDATA | Out-Null
           $p = Start-Process probny\Operator.exe -ArgumentList '--shot','probny/gra.png','--state','walk','--frames','20','--size','640x400' -PassThru -RedirectStandardOutput probny/log.txt -RedirectStandardError probny/blad.txt
@@ -66,6 +67,7 @@ jobs:
             probny/*.txt
           retention-days: 5
       - name: Skan Windows Defender
+        if: ${{ !cancelled() && hashFiles('dist/Operator/Operator.exe') != '' }}
         run: |
           $mp = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform" -Recurse -Filter MpCmdRun.exe -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
           if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
