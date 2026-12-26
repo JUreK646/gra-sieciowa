@@ -88,5 +88,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $h = (Get-Content dist/SHA256.txt).Split(' ')[0]
-          "Wersja na Windows 10/11 (64 bity, OpenGL 4.6). Rozpakuj zip i uruchom ``Operator.exe``.`n`nPrzed publikacją pliki przeszły skan Windows Defendera bez wykryć. Program nie ma podpisu cyfrowego, więc Windows może pokazać „Nieznany wydawca”.`n`nSHA-256: ``$h``" | Set-Content dist/opis.md -Encoding utf8
+          (Get-Content windows/WYDANIE.md -Raw -Encoding utf8).Replace('@SHA@', $h) | Set-Content dist/opis.md -Encoding utf8
           gh release create $env:GITHUB_REF_NAME dist/Operator-Windows.zip dist/SHA256.txt --title "Operator $env:GITHUB_REF_NAME" --notes-file dist/opis.md
+          if ($LASTEXITCODE) { exit 1 }
