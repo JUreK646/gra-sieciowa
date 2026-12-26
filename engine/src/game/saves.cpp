@@ -48,7 +48,8 @@ void Game::refreshSaves() {
     i.file = f;
     std::error_code ec;
     auto t = fs::last_write_time(saveDir() + "/" + f, ec);
-    i.when = std::chrono::system_clock::to_time_t(std::chrono::file_clock::to_sys(std::chrono::time_point_cast<std::chrono::seconds>(t)));
+    i.when = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now() +   // zegar plików ma w Windows inny początek
+                                                std::chrono::duration_cast<std::chrono::system_clock::duration>(t - fs::file_time_type::clock::now()));
     std::string txt;
     if (core::readFile(saveDir() + "/" + f, txt)) try {
         json j = json::parse(txt);
